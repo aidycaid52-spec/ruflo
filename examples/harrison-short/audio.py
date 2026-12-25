@@ -28,21 +28,22 @@ d=B['alive']-B['sink'];add(bed,B['sink'],band(d,30,170)*env(d,.4,.2),.3)
 # music
 pad(0,B['storm'],[73.4,110,146.8],.10,.1);pad(B['storm'],B['dark'],[65.4,98,155.6],.12)
 pad(B['dark'],B['knock'],[55,82.4,130.8],.14);pad(B['knock'],B['alive'],[58.3,87.3,138.6],.13,.2,.05)
-pad(B['alive'],B['crew']+.2,[146.8,220,293.7,370],.17,.02,.5);pad(B['crew'],B['later'],[110,164.8,261.6],.12,.3,.6);pad(B['later'],B['end'],[146.8,185,220,293.7],.16,.3,1.4)
+pad(B['alive'],B['crew']+.2,[146.8,220,293.7,370],.17,.02,.5);pad(B['crew'],B['later'],[110,164.8,261.6],.12,.3,.6);pad(B['later'],B['end'],[146.8,185,220,293.7],.16,.3,.5)
 t=B['clock']
 while t<B['clockEnd']:add(fx,t,tone(1900,.06,90)+tone(900,.06,70),.12);t+=.16
 for a,b,i in((B['dark'],B['clock'],.82),(B['first'],B['grab'],.62)):
     t=a+.1
     while t<b-.2:add(fx,t,boom(.35,70,42),.42);add(fx,t+.17,boom(.3,62,40),.28);t+=i
 # hits
-for x in(.18,.45,.72,.99):add(fx,x,tone(170,.09,55)+band(.09,200,1500)*np.exp(-T(.09)*60)*.5,.2)
-add(fx,.5,whoosh(.35,300,1500),.12);add(fx,1.62,boom(.4,160,80),.4)
+o=B['out'];t=T(o*.95);sir=np.sign(np.sin(PI2*(620*t+0*t)+7*np.sin(PI2*2.4*t)))*.35+np.sin(PI2*620*t+7*np.sin(PI2*2.4*t));add(fx,0,sir*env(o*.95,.01,.1),.09)
+add(fx,0,boom(.7,120,45),.75);add(fx,0,whoosh(o*.52,100,2200),.4);add(fx,.36*o,boom(.4,190,70),.75);add(fx,.36*o,band(.08,300,4000)*np.exp(-T(.08)*50),.4)
+add(fx,.5*o,boom(1,90,30),1);add(fx,.5*o,band(1.1,200,6000)*env(1.1,.01,.9),.5);t=T(.4*o);add(fx,.6*o,np.sin(PI2*(260*t-120*t*t))*np.sin(np.pi*t/t[-1]),.16)
 add(fx,B['out']-.02,boom(1.4),.7);add(fx,B['out'],whoosh(.9,200,2500),.45);bubs(B['out']+.1,B['storm'],.12)
 add(fx,B['storm']+.1,whoosh(1.5,60,900),.75);add(fx,B['flip']+.35,boom(1.6,80,28),.7);add(fx,B['flip'],whoosh(1.1,100,3000),.5)
 bubs(B['sink'],B['bed'],.12);t=T(1.3);add(fx,B['sink']+.2,np.sin(PI2*(95*t-14*t*t)+4*np.sin(PI2*6.3*t))*env(1.3,.3,.5),.14)
 add(fx,B['bed'],boom(2),.9);add(fx,B['cut']+.1,whoosh(1,150,1200),.25);add(fx,B['dim'],tone(880,.5,9)+tone(1320,.5,9),.13)
 for x in(0,.14,.31):add(fx,B['dark']+x,band(.05,900,7000),.16)
-add(fx,B['dark']+.45,boom(1.2,60,32),.6);add(fx,B['clockEnd'],tone(660,.9,5)+tone(990,.9,6),.16)
+add(fx,B['cold'],boom(.8,75,36),.55);add(fx,B['help'],boom(1,75,30),.65);add(fx,B['dark']+.45,boom(1.2,60,32),.6);add(fx,B['clockEnd'],tone(660,.9,5)+tone(990,.9,6),.16)
 for x in B['k']:add(fx,x,knock(),.42)
 add(fx,B['divers'],whoosh(.9,200,1600),.3);bubs(B['divers'],B['hand'],.09);add(fx,B['pass']-.4,whoosh(1.5,150,900),.3)
 t=T(B['grab']-B['reach']);add(fx,B['reach'],np.sin(PI2*(110*t+55*t*t))*(t/t[-1])**2*.5+band(len(t)/R+1e-6,400,3000)[:len(t)]*(t/t[-1])**2*.5,.26)
@@ -54,5 +55,5 @@ add(fx,B['one'],tone(587,1.2,4)+tone(880,1.2,4),.13);add(fx,B['later'],whoosh(1.
 for i,f in enumerate((587,880,1175)):add(fx,B['diver']+.08*i,tone(f,1.3,3.4),.11)
 v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[2],'-af','loudnorm=I=-15:TP=-2','-f','f32le','-ac','1','-ar',str(R),'-'],capture_output=True,check=True).stdout,np.float32)[:N]
 v=np.pad(v,(0,N-len(v)));w=int(.12*R);e=np.sqrt(np.convolve(v*v,np.ones(w)/w,'same'));duck=1-.5*np.clip(e/.08,0,1)
-m=v[:,None]*.95+(bed*.6+fx*.5)*duck[:,None];m=np.tanh(m*1.05)*.93;f=int(.5*R);m[-f:]*=np.linspace(1,0,f)[:,None]
+m=v[:,None]*.95+(bed*.6+fx*.5)*duck[:,None];m=np.tanh(m*1.05)*.93;f=int(.12*R);m[-f:]*=np.linspace(1,0,f)[:,None]
 subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(R),'-ac','2','-i','-','-af','loudnorm=I=-14:TP=-1.5','-ar','48000',sys.argv[3]],input=m.astype(np.float32).tobytes(),check=True)
