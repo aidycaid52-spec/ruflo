@@ -85,7 +85,11 @@ export function stage(o){const s=new T.Scene();s.o=o;if(o.sky)s.add(s.sky=sky(o.
  const f=o.fog||['#33567a',30,120];s.fog=new T.Fog(f[0],f[1],f[2]);const k=o.key||['#dbe6ff',3.1,-5,9,10];const l=s.key=new T.DirectionalLight(k[0],k[1]);l.userData.d=[k[2],k[3],k[4]];l.userData.i=k[1];l.castShadow=true;l.shadow.mapSize.set(2048,2048);const e=o.sh||14;Object.assign(l.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:.5,far:120});l.shadow.bias=-.0008;l.shadow.normalBias=.04;s.add(l,l.target);
  const a=o.amb||['#a9bff0','#3a4270',2.3];s.add(s.amb=new T.HemisphereLight(a[0],a[1],a[2]));s.amb.userData.i=a[2];s.cam=new T.PerspectiveCamera(50,W/H,.1,900);s.fl=0;s.light=(x,y,z)=>{const d=l.userData.d;l.target.position.set(x,y,z);l.position.set(x+d[0]*3,y+d[1]*3,z+d[2]*3)};s.light(0,0,0);return s}
 // Camera with constant hand-held drift. sk = shake strength
-export function look(s,t,p,q,fov=50,o={}){const k=(o.dr??1)*.035,d=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])*k,S=o.sk||0,c=s.cam;c.fov=fov;c.near=o.near||.1;c.position.set(p[0]+(sin(t*1.7)+sin(t*3.1+1)*.5)*d*.5+(rnd(floor(t*30))-.5)*S,p[1]+(sin(t*1.3+2)+sin(t*2.7)*.5)*d*.4+(rnd(floor(t*30)+50)-.5)*S,p[2]);c.up.set(0,1,0);c.lookAt(q[0]+(rnd(floor(t*30)+9)-.5)*S,q[1]+(rnd(floor(t*30)+19)-.5)*S,q[2]);c.rotateZ((o.roll||0)+sin(t*.9)*.008*(o.dr??1));c.updateProjectionMatrix()}
+export function look(s,t,p,q,fov=50,o={}){const k=(o.dr??1)*.007,d=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])*k,S=(o.sk||0)*.42,c=s.cam,w=(a,b)=>(sin(t*a+b)+.6*sin(t*a*1.7+b*2))*S*.4;c.fov=fov;c.near=o.near||.1;const x=sin(t*1.1)*d+w(41,1),y=sin(t*.9+2)*d+w(47,3);c.position.set(p[0]+x,p[1]+y,p[2]);c.up.set(0,1,0);c.lookAt(q[0]+x*.8,q[1]+y*.8,q[2]);c.rotateZ(o.roll||0);c.updateProjectionMatrix()}
+// Steady glide: gentle start and stop, never a dead halt before the cut
+export const gl=(u,a,b)=>mix(a,b,mix(u,io(cl(u)),.5));
+// Camera locked on a subject: azimuth from +z, elevation, distance
+export const orb=(s,t,q,az,el,d,fov,o)=>look(s,t,[q[0]+sin(az)*cos(el)*d,q[1]+sin(el)*d,q[2]+cos(az)*cos(el)*d],q,fov,o);
 export const quake=(t,a,k=1,d=5)=>t<a?0:k*Math.exp(-(t-a)*d);
 /* ---------- 2D layer ---------- */
 export const INK='#17131f';
@@ -102,6 +106,6 @@ let vig=null;
 export function run({END,SHOTS,MUTE=[],over,cover}){const st=new Map();
  window.END=END;window.cv=cv;
  window.frame=t=>{let i=0;SHOTS.forEach((s,j)=>{if(t>=s[0]-1e-6)i=j});const [a,mk]=SHOTS[i],b=SHOTS[i+1]?.[0]??END;if(!st.has(mk)){st.set(mk,mk())}const s=st.get(mk);draw(s,t,(t-a)/(b-a),t-a);if(over)over(t);drawCap(t,MUTE)};
- const draw=(s,t,u,e)=>{const S=s.s;S.fl=0;s.f(t,u,e);if(S.sky){S.sky.position.copy(S.cam.position);S.sky.userData.u.fl.value=S.fl;S.sky.userData.u.t.value=t}if(S.sea){S.sea.userData.u.t.value=t;S.sea.userData.u.fl.value=S.fl}S.key.intensity=S.key.userData.i*(1+S.fl*.8);S.amb.intensity=S.amb.userData.i*(1+S.fl*1.2);const r=S.o.rim||['#8fc4ff',.35];U.rim.value.set(r[0]);U.rimK.value=r[1];R.render(S,S.cam);c.globalAlpha=1;c.drawImage(glc,0,0);{const w=s.whip,q=w&&e<.17?1-e/.17:0;if(q>0){const [wx,wy]=w;for(let i=1;i<9;i++){c.globalAlpha=1/(i+1);c.drawImage(glc,wx*q*q*i*46,wy*q*q*i*46)}c.globalAlpha=1}}
+ const draw=(s,t,u,e)=>{const S=s.s;S.fl=0;s.f(t,u,e);if(S.sky){S.sky.position.copy(S.cam.position);S.sky.userData.u.fl.value=S.fl;S.sky.userData.u.t.value=t}if(S.sea){S.sea.userData.u.t.value=t;S.sea.userData.u.fl.value=S.fl}S.key.intensity=S.key.userData.i*(1+S.fl*.8);S.amb.intensity=S.amb.userData.i*(1+S.fl*1.2);const r=S.o.rim||['#8fc4ff',.35];U.rim.value.set(r[0]);U.rimK.value=r[1];R.render(S,S.cam);c.globalAlpha=1;c.drawImage(glc,0,0);
   if(!vig){vig=c.createRadialGradient(540,900,620,540,960,1330);vig.addColorStop(0,'rgba(10,4,24,0)');vig.addColorStop(1,'rgba(10,4,24,.5)')}c.fillStyle=vig;c.fillRect(0,0,W,H);if(s.o)s.o(t,u,e)};
  window.cover=()=>{const s=cover();draw(s,s.t||1,0,0)};window.ready=1}
