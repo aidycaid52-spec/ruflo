@@ -58,6 +58,11 @@ for a,b,dt,g in S['pulse']:
     t=a
     while t<b-.1:add(fx,t,boom(.34,74,42),g);add(fx,t+dt*.5,pop(210),g*.22,.3);t+=dt
 for t,k,g,*r in S['fx']:add(fx,t,FX[k](*r),g)
+# pluck: short string notes running through the chord, optional
+for a,b,m,dt,g in S.get('pluck',[]):
+    fs=CH[m];n=0;t=a
+    while t<b-.05:
+        f=fs[[0,2,1,2][n%4]%len(fs)]*(2 if fs[0]<120 else 1);q=T(.5);x=sum(np.sin(PI2*f*k*q)*np.exp(-q*(7+4*k))/k for k in(1,2,3,4,5));add(fx,t,x*np.clip(q/.004,0,1),g*(1.25 if n%4==0 else .8),.35 if n%2 else -.35);t+=dt;n+=1
 v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[2],'-af','loudnorm=I=-15:TP=-2','-f','f32le','-ac','1','-ar',str(R),'-'],capture_output=True,check=True).stdout,np.float32)[:N]
 v=np.pad(v,(0,N-len(v)));w=int(.12*R);e=np.sqrt(np.convolve(v*v,np.ones(w)/w,'same'));duck=1-.5*np.clip(e/.08,0,1)
 m=v[:,None]*.95+(bed*.6+fx*.5)*duck[:,None];m=np.tanh(m*1.05)*.93;f=int(.12*R);m[-f:]*=np.linspace(1,0,f)[:,None]
