@@ -15,5 +15,5 @@ if(o==='frames'){const p=await mk();for(let i=+ts[0];i<=+ts[1];i++){const d=awai
 const FPS=+process.env.FPS||60,K=4,ps=await Promise.all(Array.from({length:K},mk)),N=Math.round(await ps[0].evaluate(()=>END)*FPS);
 const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-framerate',''+FPS,'-c:v','mjpeg','-i','-','-i',a,'-c:v','libx264','-preset','medium','-crf','18','-maxrate','8500k','-bufsize','14M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',o],{stdio:['pipe','inherit','inherit']});
 const shot=(p,i)=>p.evaluate(t=>{frame(t);return cv.toDataURL('image/jpeg',.95).slice(23)},i/FPS).then(s=>Buffer.from(s,'base64'));
-const t0=Date.now();for(let i=0;i<N;i+=K){const r=await Promise.all(ps.map((p,j)=>i+j<N?shot(p,i+j):null));for(const x of r)if(x&&!ff.stdin.write(x))await new Promise(r=>ff.stdin.once('drain',r));if(i%120===0)console.log(i,N,((Date.now()-t0)/1000|0)+'s')}
+const t0=Date.now();for(let i=+process.env.FROM||0;i<N;i+=K){const r=await Promise.all(ps.map((p,j)=>i+j<N?shot(p,i+j):null));for(const x of r)if(x&&!ff.stdin.write(x))await new Promise(r=>ff.stdin.once('drain',r));if(i%120===0)console.log(i,N,((Date.now()-t0)/1000|0)+'s')}
 ff.stdin.end();await new Promise(r=>ff.on('close',r));await done();console.log(o,N,'frames')})();
