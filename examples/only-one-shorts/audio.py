@@ -37,7 +37,12 @@ def clang(d=.9):return sum(tone(f,d,k)*g for f,k,g in[(523,7,1),(1310,10,.6),(21
 def creak(d=1.2):t=T(d);return np.sin(PI2*(95*t-14*t*t)+4*np.sin(PI2*6.3*t))*env(d,.3,.5)
 def bell(d=3.):return sum(tone(f,d,k)*g for f,k,g in[(294,1.3,1),(588,1.8,.6),(700,2.2,.4),(882,3,.3),(1180,4,.2)])*.5
 def rip(d=.5):t=T(d);return band(d,500,6000)*(.5+.5*np.sign(np.sin(PI2*38*t)))*env(d,.02,.3)
-FX=dict(boom=boom,whoosh=whoosh,thunder=thunder,crack=crack,splash=splash,fall=fall,rise=rise,thud=thud,chime=chime,ping=ping,tick=tick,pop=pop,explode=explode,spring=spring,clang=clang,creak=creak,bell=bell,rip=rip)
+def ice(d=.8):
+    x=np.zeros(int(d*R))
+    for i in range(14):
+        p=int(rng.random()**2*d*.7*R);k=band(.05,1800,9000)*np.exp(-T(.05)*70)+tone(2200+rng.random()*3200,.05,60)*.35;x[p:p+len(k)]+=k[:len(x)-p]*(1-i*.05)
+    return x+np.pad(boom(.3,190,70)*.5,(0,int(d*R)-int(.3*R)))
+FX=dict(ice=ice,boom=boom,whoosh=whoosh,thunder=thunder,crack=crack,splash=splash,fall=fall,rise=rise,thud=thud,chime=chime,ping=ping,tick=tick,pop=pop,explode=explode,spring=spring,clang=clang,creak=creak,bell=bell,rip=rip)
 def b_storm(d):t=T(d);return (band(d,90,900)*(.7+.3*np.sin(PI2*.31*t+1))+band(d,1500,6500)*.35)*env(d,.08,.25)
 def b_sea(d):t=T(d);return band(d,120,1300)*(.55+.45*np.sin(PI2*.24*t))*env(d,.2,.3)
 def b_fire(d):
@@ -48,7 +53,19 @@ def b_fire(d):
 def b_engine(d):t=T(d);p=PI2*(58*t+.35*np.sin(PI2*.7*t));return (np.tanh(2.4*np.sin(p)+1.3*np.sin(2*p+.4)+.6*np.sin(5*p)))*(.8+.2*np.sin(PI2*14*t))*env(d,.12,.2)
 def b_plane(d):t=T(d);p=PI2*(96*t+.5*np.sin(PI2*.9*t));return np.tanh(2*np.sin(p)+np.sin(3*p))*(.75+.25*np.sin(PI2*21*t))*env(d,.12,.2)
 def b_night(d):t=T(d);return (np.sin(PI2*4100*t)*(np.sin(PI2*17*t)>.2)*(np.sin(PI2*1.3*t)>0)*.35+band(d,100,500)*.5)*env(d,.2,.3)
-BED=dict(storm=b_storm,sea=b_sea,fire=b_fire,engine=b_engine,plane=b_plane,night=b_night)
+def b_wind(d):
+    t=T(d);x=band(d,60,420)*.55  # howl: two noise bands whose loudness swells out of step
+    for lo,hi,w,ph in((330,470,.23,0),(560,760,.37,2.1)):x=x+band(d,lo,hi)*(.5+.5*np.sin(PI2*w*t+ph))**2*.8
+    return x*env(d,.03,.25)
+def b_hum(d):t=T(d);return (np.sin(PI2*49*t)+.7*np.sin(PI2*49.6*t)+.45*np.sin(PI2*98*t)+.2*np.sin(PI2*147*t))*.5*env(d,.05,.3)
+def b_breath(d):
+    x=np.zeros(int(d*R));p=0.
+    while p+1.5<d:
+        for o,l,lo,hi,g in((0,.5,900,3600,.55),(.62,.8,350,2200,1)):
+            k=band(l,lo,hi)*np.sin(np.pi*T(l)/l)**1.5*g;i=int((p+o)*R);x[i:i+len(k)]+=k
+        p+=1.55
+    return x
+BED=dict(wind=b_wind,hum=b_hum,breath=b_breath,storm=b_storm,sea=b_sea,fire=b_fire,engine=b_engine,plane=b_plane,night=b_night)
 CH=dict(dread=[73.4,110,146.8],dark=[65.4,98,155.6],low=[55,82.4,130.8],tense=[58.3,87.3,138.6],hope=[146.8,185,220,293.7],win=[146.8,220,293.7,370],sad=[110,164.8,261.6])
 for a,b,k,g in S['beds']:add(bed,a,BED[k](b-a),g)
 for a,b,m,g in S['chords']:
