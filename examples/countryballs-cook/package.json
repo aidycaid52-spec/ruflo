@@ -10,7 +10,8 @@
     "audio": "python3 audio/mix.py",
     "stills": "node tools/render.mjs --stills",
     "render": "node tools/render.mjs --jobs 4",
-    "mux": "node tools/mux.mjs"
+    "mux": "node tools/mux.mjs",
+    "cover": "node tools/cover.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "6.0.1",
