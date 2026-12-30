@@ -26,12 +26,12 @@ export class Ball {
     this.hat = (HATS[cfg.hat || id] || (() => new THREE.Group()))(); body.add(this.hat);
     this.H = {}; for (const k of ['l', 'r']) { const g = new THREE.Group(); g.userData.o = mk(HO, '#fbfbff', { parent: g, w: 0.0026 }); g.userData.f = mk(HF, '#fbfbff', { parent: g, w: 0.0026 }); root.add(g); this.H[k] = g; }
   }
-  /** Applies a pose at time t; lv is the current voice loudness (lip-sync). */
-  set(p, t, lv = 0) {
-    p = { ...POSE, ...p }; this.p = p; const seed = this.cfg.seed || 1, R = this.root; R.visible = true; if (p.mute) lv = 0;
-    const br = p.idle * 0.018 * Math.sin(t * 3.1 + seed * 2), sq = clamp(p.sq + br + lv * 0.055, -0.6, 0.9), sy = 1 + sq, sx = 1 / Math.sqrt(sy);
-    R.position.set(p.x, p.y, p.z); R.rotation.set(0, p.ry, 0); R.scale.setScalar(p.s); this.body.position.y = sy; this.body.scale.set(sx, sy, sx); this.body.rotation.set(p.rx + lv * -0.05, 0, p.rz + p.idle * 0.012 * Math.sin(t * 1.7 + seed));
-    const f = { ...p }, bl = p.blink && !p.eyes ? (() => { const c = t * 0.31 + seed * 0.37, k = Math.floor(c), a = (c - k) / 0.31 - 1.6 * hash(k + seed * 9); return a > 0 && a < 0.14 ? Math.abs(a / 0.07 - 1) : 1; })() : 1; f.open = p.open * bl; f.mouth = Math.max(p.mouth, lv > 0.05 ? 0.12 + lv * 0.72 : 0); f.lx += p.idle * 0.12 * noise1(t * 0.7 + seed * 5); f.browY += lv * 0.25; this.face.draw(f, t);
+  /** Applies a pose at time t; lv is the current voice loudness (lip-sync), lb the same smoothed for the body. */
+  set(p, t, lv = 0, lb = lv) {
+    p = { ...POSE, ...p }; this.p = p; const seed = this.cfg.seed || 1, R = this.root; R.visible = true; if (p.mute) lv = lb = 0;
+    const br = p.idle * 0.018 * Math.sin(t * 3.1 + seed * 2), sq = clamp(p.sq + br + lb * 0.06, -0.6, 0.9), sy = 1 + sq, sx = 1 / Math.sqrt(sy);
+    R.position.set(p.x, p.y, p.z); R.rotation.set(0, p.ry, 0); R.scale.setScalar(p.s); this.body.position.y = sy; this.body.scale.set(sx, sy, sx); this.body.rotation.set(p.rx + lb * -0.055, 0, p.rz + p.idle * 0.012 * Math.sin(t * 1.7 + seed));
+    const f = { ...p }, bl = p.blink && !p.eyes ? (() => { const c = t * 0.31 + seed * 0.37, k = Math.floor(c), a = (c - k) / 0.31 - 1.6 * hash(k + seed * 9); return a > 0 && a < 0.14 ? Math.abs(a / 0.07 - 1) : 1; })() : 1; f.open = p.open * bl; f.mouth = Math.max(p.mouth, lv > 0.05 ? 0.12 + lv * 0.72 : 0); f.lx += p.idle * 0.12 * noise1(t * 0.7 + seed * 5); f.browY += lb * 0.28; this.face.draw(f, t);
     this.u.uCheek.value = p.cheek; this.u.uRed.value = p.red; this.u.uGhost.value = p.ghost || 0; this.hat.visible = !!p.hat; if (p.hat) { this.hat.position.y = (p.hatY || 0) + Math.max(0, sq) * -0.03; }
     for (const [k, s] of [['l', -1], ['r', 1]]) { const h = this.H[k], q = p['h' + k] || [s * 1.22, -0.28 + 0.06 * Math.sin(t * 2.6 + seed + s), 0.42]; h.visible = !!p.hands; h.position.set(q[0], sy + q[1], q[2]); h.scale.set(s > 0 ? 1 : -1, 1, 1).multiplyScalar(1.18); h.rotation.set(q[3] || 0, q[4] || 0, (p['h' + k + 'r'] || 0) + (p['h' + k] ? 0 : s * 0.25)); const fist = p.fist === 1 || p.fist === k; h.userData.o.visible = !fist; h.userData.f.visible = fist; }
     R.updateMatrixWorld(true); return this;
