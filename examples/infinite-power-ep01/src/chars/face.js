@@ -1,7 +1,7 @@
 // Animated hand-drawn anime face, painted to a canvas every frame and front-projected on the 3D head.
 import * as THREE from 'three';
 import { clamp, lerp } from '../core/util.js';
-export const FACE0 = { open: 1, brow: 0, browY: 0, lx: 0, ly: 0, pupil: 1, mouth: 0, mw: 0.5, curve: 0, teeth: 0, glow: 0, sweat: 0, blush: 0, shade: 0, dirt: 0 };
+export const FACE0 = { open: 1, brow: 0, browY: 0, lx: 0, ly: 0, pupil: 1, mouth: 0, mw: 0.5, curve: 0, teeth: 0, glow: 0, sweat: 0, blush: 0, shade: 0, dirt: 0, white: 0 };
 const S = 1024; // logical units (canvas is res x res)
 export class Face {
   constructor(cfg, res = 1024) {
@@ -23,6 +23,7 @@ export class Face {
     if (f.shade) { const q = x.createLinearGradient(0, 330, 0, 620); q.addColorStop(0, `rgba(24,20,56,${0.78 * f.shade})`); q.addColorStop(1, 'rgba(24,20,56,0)'); x.fillStyle = q; x.fillRect(0, 0, S, S); }
     for (const s of [-1, 1]) this.eye(s, f);
     this.mouth(f);
+    if (cfg.scar) { x.strokeStyle = '#a8564c'; x.lineWidth = 13; x.beginPath(); x.moveTo(716, 392); x.quadraticCurveTo(672, 540, 648, 742); x.stroke(); x.strokeStyle = '#f0b9a4'; x.lineWidth = 4; x.beginPath(); x.moveTo(720, 400); x.quadraticCurveTo(677, 540, 653, 736); x.stroke(); }
     if (f.dirt) { x.strokeStyle = 'rgba(96,60,48,.75)'; x.lineWidth = 7; x.globalAlpha = f.dirt; for (const [a, b, c, d] of [[262, 700, 322, 676], [276, 726, 330, 706], [700, 560 + 150, 742, 690]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } x.globalAlpha = 1; }
     if (f.sweat) { x.globalAlpha = clamp(f.sweat); x.fillStyle = '#cfeaff'; x.strokeStyle = '#51719b'; x.lineWidth = 4; const y = 560 + f.sweat * 60; x.beginPath(); x.moveTo(768, y - 40); x.quadraticCurveTo(796, y + 12, 768, y + 16); x.quadraticCurveTo(742, y + 12, 768, y - 40); x.fill(); x.stroke(); x.globalAlpha = 1; }
     this.map.needsUpdate = this.emi.needsUpdate = true;
@@ -36,14 +37,14 @@ export class Face {
     if (o > 0.08) {
       x.save(); shape(x); x.clip(); x.fillStyle = '#f4f4fa'; x.fillRect(cx - 130, cy - 120, 260, 240);
       const ix = cx + f.lx * 34 - s * 4, iy = cy - 2 + f.ly * 24, R = 57 * lerp(0.62, 1, clamp(f.pupil)) * (cfg.iris || 1), gl = clamp(f.glow);
-      const pal = gl > 0 ? [mixc(cfg.eye[0], '#8a4200', gl), mixc(cfg.eye[1], '#ff9d00', gl), mixc(cfg.eye[2], '#ffe27a', gl)] : cfg.eye;
+      const W = clamp(f.white), tw = (a, b) => W > 0 ? mixc(a, b, W) : a; const pal = gl > 0 ? [mixc(cfg.eye[0], tw('#8a4200', '#a9b8e0'), gl), mixc(cfg.eye[1], tw('#ff9d00', '#e4ecff'), gl), mixc(cfg.eye[2], tw('#ffe27a', '#ffffff'), gl)] : cfg.eye;
       const q = x.createLinearGradient(0, iy - R * 1.15, 0, iy + R * 1.15); q.addColorStop(0, pal[0]); q.addColorStop(0.45, pal[1]); q.addColorStop(1, pal[2]);
       x.fillStyle = q; x.beginPath(); x.ellipse(ix, iy, R * 0.86, R * 1.12, 0, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = mixc(pal[0], '#000000', 0.45); x.stroke();
       x.strokeStyle = pal[2]; x.lineWidth = 3; x.globalAlpha = 0.55; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; x.beginPath(); x.moveTo(ix + Math.cos(a) * R * 0.45, iy + Math.sin(a) * R * 0.58); x.lineTo(ix + Math.cos(a) * R * 0.74, iy + Math.sin(a) * R * 0.95); x.stroke(); } x.globalAlpha = 1;
       x.fillStyle = mixc('#0a0a1c', '#fffbe0', gl * 0.9); x.beginPath(); x.ellipse(ix, iy, R * 0.36, R * 0.5, 0, 0, 7); x.fill();
       x.fillStyle = 'rgba(20,16,50,.38)'; x.beginPath(); x.moveTo(cx - 130, cy - 130); x.lineTo(cx + 130, cy - 130); x.lineTo(cx + 130, cy - H * 0.42); x.quadraticCurveTo(cx, cy - H * 0.72, cx - 130, cy - H * 0.36); x.fill();
       x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ix - 20, iy - R * 0.5, 14, 18, -0.3, 0, 7); x.fill(); x.beginPath(); x.ellipse(ix + 20, iy + R * 0.52, 7, 9, 0, 0, 7); x.fill(); x.restore();
-      if (gl > 0) { g.save(); shape(g); g.clip(); g.globalAlpha = gl; g.fillStyle = q; g.beginPath(); g.ellipse(ix, iy, R * 0.86, R * 1.12, 0, 0, 7); g.fill(); g.fillStyle = '#ffe9a0'; g.beginPath(); g.ellipse(ix, iy, R * 0.36, R * 0.5, 0, 0, 7); g.fill(); g.restore(); g.globalAlpha = 1; }
+      if (gl > 0) { g.save(); shape(g); g.clip(); g.globalAlpha = gl; g.fillStyle = q; g.beginPath(); g.ellipse(ix, iy, R * 0.86, R * 1.12, 0, 0, 7); g.fill(); g.fillStyle = tw('#ffe9a0', '#ffffff'); g.beginPath(); g.ellipse(ix, iy, R * 0.36, R * 0.5, 0, 0, 7); g.fill(); g.restore(); g.globalAlpha = 1; }
     }
     // upper lash: thick tapered stroke with an outer flick
     x.fillStyle = cfg.lash; x.beginPath(); const lid = o < 0.08 ? 16 : 0;

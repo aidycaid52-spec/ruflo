@@ -1,0 +1,15 @@
+{
+  "name": "infinite-power-ep02",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A God Tried to Erase His Infinite Power - animated YouTube Short (EP02). Shares characters and world with ../infinite-power-ep01",
+  "scripts": {
+    "preview": "node tools/serve.mjs",
+    "stills": "node tools/render.mjs --stills",
+    "render": "node tools/render.mjs",
+    "audio": "python3 audio/mix.py",
+    "mux": "node tools/mux.mjs",
+    "build": "node tools/render.mjs && python3 audio/mix.py && node tools/mux.mjs"
+  }
+}
