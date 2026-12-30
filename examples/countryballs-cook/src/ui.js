@@ -1,0 +1,43 @@
+// 2D overlay in 1920x1080 units: karaoke subtitles with speaker icons, title cards, panels, timer, tape effects.
+import * as THREE from 'three';
+import { clamp, EASE, hash } from './core/util.js';
+import { portrait, DRAW } from './chars/flags.js';
+import { NAME } from './world/kitchen.js';
+export const GOLD = '#ffc933'; const W = 1920, H = 1080;
+const TINT = { nar: '#ffffff', ch: '#ffe3e3', it: '#dcffe4', us: '#dfe7ff', uz: '#d6f6ff', in: '#ffe9cf', jp: '#ffffff', kr: '#f0e4ff', mx: '#e2ffe0', fr: '#e0e8ff', pl: '#ffe6ec' };
+export function buildCues(T) {
+  const cues = []; for (const L of T.lines) { if (L.sub === false) continue; let i = 0; for (const ch of L.text.split('|')) { const words = ch.trim().split(' ').map(w => { const [a, b] = L.words[i++]; return { s: w.replace(/^\*/, '').toUpperCase(), g: w[0] === '*', t: L.at + a, e: L.at + b }; }); cues.push({ who: L.who, words, t0: words[0].t - 0.06, t1: words[words.length - 1].e + 0.4 }); } }
+  for (let i = 0; i < cues.length - 1; i++) cues[i].t1 = Math.min(cues[i].t1, Math.max(cues[i].t0 + 0.2, cues[i + 1].t0)); return cues;
+}
+export class UI {
+  constructor(w, h, T) { const c = this.c = document.createElement('canvas'); c.width = w; c.height = h; this.k = w / W; this.x = c.getContext('2d'); this.t = new THREE.CanvasTexture(c); this.t.colorSpace = THREE.NoColorSpace; this.t.generateMipmaps = false; this.t.minFilter = THREE.LinearFilter; this.t.premultiplyAlpha = true; this.cues = buildCues(T); }
+  begin() { const x = this.x; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.c.width, this.c.height); x.setTransform(this.k, 0, 0, this.k, 0, 0); this.subs = true; }
+  end() { this.t.needsUpdate = true; }
+  text(s, x, y, size, { fill = '#fff', stroke = '#0b0a14', sw = 0.18, font = 'Anton', align = 'center', weight = 400, glow = 0, gc = GOLD, alpha = 1, rot = 0, scale = 1, ls = 1 } = {}) {
+    if (alpha <= 0) return; const c = this.x; c.save(); c.globalAlpha *= clamp(alpha); c.translate(x, y); c.rotate(rot); c.scale(scale, scale); c.font = `${weight} ${size}px ${font}`; c.letterSpacing = ls + 'px'; c.textAlign = align; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    if (sw) { c.strokeStyle = stroke; c.lineWidth = size * sw; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 14; c.shadowOffsetY = 6; c.strokeText(s, 0, 0); c.shadowOffsetY = 0; } c.shadowColor = glow ? gc : 'transparent'; c.shadowBlur = glow; c.fillStyle = fill; c.fillText(s, 0, 0); c.restore();
+  }
+  subtitles(t) {
+    if (!this.subs) return; const q = this.cues.find(c => t >= c.t0 && t < c.t1); if (!q) return; const c = this.x, size = 82; c.font = `400 ${size}px Anton`; c.letterSpacing = '1px'; const ws = q.words.map(w => c.measureText(w.s).width), sp = 22, icon = q.who === 'nar' ? 0 : 104, tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1) + icon, k = Math.min(1, 1700 / tot);
+    const a = clamp((t - q.t0) / 0.13), pop = (0.82 + 0.18 * EASE.back(a)) * k; c.save(); c.translate(W / 2, 972); c.scale(pop, pop); let x = -tot / 2; if (icon) { const b = 1 + 0.05 * Math.sin(t * 22); c.drawImage(portrait(q.who), x - 4, -46 * b, 88, 88 * b); x += icon; }
+    q.words.forEach((w, i) => { const on = clamp((t - w.t) / 0.1), hit = on * Math.exp(-Math.max(0, t - w.t) / 0.16); this.text(w.s, x + ws[i] / 2, 0, size, { fill: w.g ? GOLD : TINT[q.who], scale: 1 + 0.1 * hit * (w.g ? 1.5 : 1), glow: w.g ? 24 * on : 0, sw: 0.2 }); x += ws[i] + sp; }); c.restore();
+  }
+  /** Names and VS over a 3D face-off shot. */
+  vs(t, t0, a, b, title) {
+    const u = t - t0, x = this.x, i = EASE.out5(clamp(u / 0.28)); x.save(); x.globalAlpha = 0.92; x.fillStyle = '#0b0a14'; x.beginPath(); x.moveTo(W / 2 + 74, 0); x.lineTo(W / 2 + 92, 0); x.lineTo(W / 2 - 74, H); x.lineTo(W / 2 - 92, H); x.fill(); x.restore();
+    this.text(NAME[a], 480 - 700 * (1 - i), 905, a === 'uz' ? 150 : 176, { fill: '#fff', rot: -0.03, glow: 20, gc: '#fff' }); this.text(NAME[b], 1440 + 700 * (1 - i), 905, b === 'uz' ? 150 : 176, { fill: '#fff', rot: -0.03, glow: 20, gc: '#fff' });
+    const h = clamp((u - 0.22) / 0.1); this.text('VS', W / 2, 560, 330, { fill: GOLD, glow: 60, gc: '#ff7a1f', scale: (2.2 - 1.2 * EASE.out(h)) * (1 + 0.02 * Math.sin(t * 30)), alpha: h, rot: -0.08 }); if (title) this.text(title, W / 2, 96, 84, { fill: '#fff', font: 'Orbitron', weight: 900, sw: 0.2, ls: 8, alpha: i });
+  }
+  panel(t, t0, t1, rows, { x = W / 2, y = 300, w = 1050, h = 330, col = '#ff4f5e', title = 'NEW RULE' } = {}) {
+    if (t < t0 || t > t1) return; const c = this.x, a = EASE.out(clamp((t - t0) / 0.22)), o = 1 - clamp((t - t1 + 0.18) / 0.18); c.save(); c.globalAlpha = o; c.translate(x, y); c.scale(0.4 + 0.6 * a, a); const X = -w / 2, Y = -h / 2, k = 34, P = () => { c.beginPath(); c.moveTo(X + k, Y); c.lineTo(X + w, Y); c.lineTo(X + w, Y + h - k); c.lineTo(X + w - k, Y + h); c.lineTo(X, Y + h); c.lineTo(X, Y + k); c.closePath(); };
+    P(); c.fillStyle = 'rgba(12,9,30,.86)'; c.fill(); c.save(); P(); c.clip(); c.globalAlpha *= 0.14; c.fillStyle = col; for (let i = Y; i < Y + h; i += 10) c.fillRect(X, i, w, 3); c.restore(); c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 26; c.lineWidth = 6; P(); c.stroke(); c.shadowBlur = 0; c.fillStyle = col; c.fillRect(X + k + 14, Y - 26, 330, 52); this.text(title, X + k + 179, Y + 1, 38, { font: 'Orbitron', weight: 900, sw: 0, fill: '#0b0a14' }); rows.forEach(([s, yy, z, f]) => this.text(s, 0, yy, z, { fill: f || '#fff', glow: 18, gc: col })); c.restore();
+  }
+  timer(n, t, hot = false) { const x = this.x, p = 1 + 0.16 * Math.exp(-((t % 1 + 1) % 1) / 0.12), c = hot ? '#ff4f5e' : '#fff'; x.save(); x.translate(1700, 190); x.scale(p, p); x.fillStyle = 'rgba(12,9,30,.86)'; x.beginPath(); x.arc(0, 0, 128, 0, 7); x.fill(); x.lineWidth = 16; x.strokeStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(0, 0, 112, 0, 7); x.stroke(); x.strokeStyle = c; x.shadowColor = c; x.shadowBlur = 20; x.beginPath(); x.arc(0, 0, 112, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(n / 10)); x.stroke(); x.restore(); this.text(String(Math.ceil(n)), 1700, 194, 138, { font: 'Orbitron', weight: 900, fill: c, scale: p, sw: 0.1 }); }
+  /** Big comic word */
+  boom(t, t0, s, x, y, size, { dur = 0.8, fill = GOLD, rot = -0.08, gc = '#ff7a1f' } = {}) { const a = t - t0; if (a < 0 || a > dur) return; const k = clamp(a / 0.1); this.text(s, x, y, size, { fill, rot: rot + 0.02 * Math.sin(t * 40) * Math.exp(-a * 4), scale: 1.7 - 0.7 * EASE.out(k) + a * 0.05, alpha: k * (1 - clamp((a - dur + 0.15) / 0.15)), glow: 30, gc, sw: 0.22 }); }
+  later(t, t0, t1) { if (t < t0 || t > t1) return; const x = this.x, g = x.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 1100); g.addColorStop(0, '#37b8c8'); g.addColorStop(1, '#0f4d78'); x.fillStyle = g; x.fillRect(0, 0, W, H); for (let i = 0; i < 16; i++) { x.globalAlpha = 0.28; x.fillStyle = i % 2 ? '#8fe6d8' : '#1c86a0'; x.save(); x.translate(hash(i) * W, hash(i + 40) * H); x.rotate(hash(i + 9) * 6 + t * 0.2); x.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 6 * Math.PI, r = k % 2 ? 60 : 150; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.restore(); } x.globalAlpha = 1; this.text('3 HOURS', W / 2, 430, 270, { fill: '#fff6c8', rot: -0.04 }); this.text('LATER...', W / 2, 700, 230, { fill: '#fff6c8', rot: -0.04 }); this.subs = false; }
+  rewind(t) { const x = this.x; for (let i = 0; i < 9; i++) { const y = (hash(i * 3.3 + Math.floor(t * 14)) * H) | 0; x.fillStyle = `rgba(255,255,255,${0.10 + 0.22 * hash(i + Math.floor(t * 30))})`; x.fillRect(0, y, W, 4 + 22 * hash(i * 7 + Math.floor(t * 20))); } x.fillStyle = '#fff'; for (const s of [0, 72]) { x.beginPath(); x.moveTo(190 + s, 110); x.lineTo(120 + s, 160); x.lineTo(190 + s, 210); x.fill(); } this.text('REWIND', 300, 162, 100, { align: 'left', font: 'Orbitron', weight: 900, sw: 0.1 }); }
+  freeze(a) { const x = this.x; x.strokeStyle = '#fff'; x.lineWidth = 26; x.globalAlpha = clamp(a * 6); x.strokeRect(34, 34, W - 68, H - 68); x.globalAlpha = 1; x.fillStyle = `rgba(255,255,255,${0.8 * Math.exp(-a / 0.09)})`; x.fillRect(0, 0, W, H); }
+  /** Pairs of cartoon eyes in a pitch-black room. */
+  darkEyes(t, list) { const x = this.x; for (const { x: px, y, s = 1, lx = 0, ly = 0, o = 1, mode } of list) { x.save(); x.translate(px, y); x.scale(s, s); for (const k of [-1, 1]) { if (mode === 'happy') { x.strokeStyle = '#fff'; x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.arc(k * 62, 24, 40, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); continue; } x.fillStyle = '#fff'; x.beginPath(); x.ellipse(k * 62, 0, 50, 64 * o, 0, 0, 7); x.fill(); if (o > 0.3) { x.fillStyle = '#0b0a14'; x.beginPath(); x.ellipse(k * 62 + lx * 22, ly * 26, 21, 27 * o, 0, 0, 7); x.fill(); } } x.restore(); } }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "countryballs-cook",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "8 Countries Cook. Only 1 Wins! - 4 minute 3D countryballs episode (1920x1080)",
+  "scripts": {
+    "preview": "node tools/serve.mjs",
+    "voices": "python3 audio/voices.py",
+    "audio": "python3 audio/mix.py",
+    "stills": "node tools/render.mjs --stills",
+    "render": "node tools/render.mjs --jobs 4",
+    "mux": "node tools/mux.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "6.0.1",
+    "@fontsource/orbitron": "6.0.0",
+    "three": "0.188.0"
+  }
+}

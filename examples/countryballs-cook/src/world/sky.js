@@ -1,0 +1,15 @@
+import * as THREE from 'three';
+import { V } from '../core/util.js';
+import { glsl, G } from '../core/toon.js';
+export function buildSky() {
+  const u = { uTime: G.uTime, uTop: { value: new THREE.Color('#2f6fd0') }, uMid: { value: new THREE.Color('#9fd0f5') }, uLow: { value: new THREE.Color('#f6e3c8') }, uCloud: { value: new THREE.Color('#ffffff') }, uCloudSh: { value: new THREE.Color('#a9bede') }, uCrack: { value: 0 }, uSpiral: { value: 0 }, uAmt: { value: 1 }, uSun: { value: V(0.3, 0.55, -0.75).normalize() }, uSunA: { value: 1 }, uStars: { value: 0 }, uPD: { value: V(0, 0.8, -0.6).normalize() } };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec3 d; uniform vec3 uTop,uMid,uLow,uCloud,uCloudSh,uSun,uPD; uniform float uTime,uSpiral,uCrack,uAmt,uSunA,uStars; ${glsl.noise}
+    float cracks(vec2 p){ float m=1e3,m2=1e3; vec2 i=floor(p),f=fract(p); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y),o=vec2(hh(i+g),hh(i+g+31.7)); float q=length(g+o-f); if(q<m){m2=m;m=q;}else if(q<m2)m2=q; } return m2-m; }
+    void main(){ vec3 n=normalize(d); float h=n.y; vec3 c=mix(uLow,uMid,smoothstep(-.02,.28,h)); c=mix(c,uTop,smoothstep(.22,.85,h));
+      vec2 q=n.xz/(max(h,.0)+.22); if(uSpiral>0.){ vec3 st=normalize(cross(uPD,vec3(1,0,0))),sb=cross(uPD,st); vec2 sp=vec2(dot(n,st),dot(n,sb))/(max(dot(n,uPD),-.2)+.35); float sr=length(sp),sa=atan(sp.y,sp.x)+uSpiral*(3.2*log(sr+.06)-uTime*.35); q=mix(q,vec2(cos(sa),sin(sa))*(sr*1.6+.4),uSpiral); } float f=fbm(q*1.5+uTime*.03), f2=fbm(q*1.5+uTime*.03+vec2(.12,.10)); float k=smoothstep(.50,.54,f)*smoothstep(.02,.16,h)*uAmt; c=mix(c,mix(uCloudSh,uCloud,smoothstep(-.02,.03,f-f2)),k*.92);
+      float s=dot(n,uSun); c+=uSunA*(vec3(1.,.93,.75)*smoothstep(.9965,.998,s)*2.+vec3(1.,.75,.4)*pow(max(s,0.),24.)*.45);
+      if(uCrack>0.){ vec3 t=normalize(cross(uPD,vec3(1,0,0))),b=cross(uPD,t); float z=dot(n,uPD); vec2 p=vec2(dot(n,t),dot(n,b))/max(z,.05); float r=length(p); p+=.10*vec2(ns(p*9.),ns(p*9.+7.)); float e=cracks(p*3.2),e2=cracks(p*7.); float on=smoothstep(uCrack*2.6,uCrack*2.6-.35,r)*step(.05,z); float w=.055*uCrack/(1.+r); float l=smoothstep(w,w*.35,e)+.6*smoothstep(w,w*.3,e2)*smoothstep(1.2,.2,r); c=mix(c,c*vec3(.45,.36,.42),on*.55); c+=on*l*vec3(3.2,2.1,.75); c+=on*smoothstep(.22,.0,e)*vec3(.7,.38,.08)*uCrack; }
+      if(uStars>0.){ vec2 g=vec2(atan(n.x,n.z)*26.,n.y*30.),gi=floor(g),gf=fract(g)-.5; float q=hh(gi); vec2 of=(vec2(hh(gi+3.),hh(gi+9.))-.5)*.6; c+=uStars*vec3(1.,.95,.85)*smoothstep(.10*q,.0,length(gf-of))*step(.45,q)*(1.2+.6*sin(uTime*3.+q*40.)); float nb=fbm(n.xy*2.6+n.z+4.),nc=fbm(n.yz*3.1+n.x*1.7); c+=uStars*(vec3(.42,.10,.55)*smoothstep(.45,.85,nb)+vec3(.05,.28,.55)*smoothstep(.5,.9,nc))*.9; } gl_FragColor=vec4(c,1.); }` }));
+  m.frustumCulled = false; m.renderOrder = -10; m.userData.u = u; return m;
+}

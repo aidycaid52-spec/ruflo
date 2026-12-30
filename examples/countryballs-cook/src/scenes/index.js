@@ -1,0 +1,10 @@
+import s0 from './s0_intro.js';
+import s1 from './s1_italy_usa.js';
+import s2 from './s2_uzbekistan_india.js';
+import s3 from './s3_japan_korea.js';
+import s4 from './s4_mexico_france.js';
+import s5 from './s5_semi1.js';
+import s6 from './s6_semi2.js';
+import s7, { bind } from './s7_final.js';
+export const SHOTS = [...s0, ...s1, ...s2, ...s3, ...s4, ...s5, ...s6, ...s7];
+bind(SHOTS);

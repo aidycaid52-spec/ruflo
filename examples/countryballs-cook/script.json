@@ -1,0 +1,354 @@
+{
+ "duration": 240,
+ "lines": [
+  {
+   "id": "i1",
+   "at": 0.45,
+   "who": "uz",
+   "text": "Where is the *food?!",
+   "say": "Where is the food?"
+  },
+  {
+   "id": "i2",
+   "at": 2.45,
+   "who": "mx",
+   "text": "Where is MY *food?!",
+   "say": "Where is my food?"
+  },
+  {
+   "id": "i3",
+   "at": 7.5,
+   "who": "ch",
+   "text": "...What *food?",
+   "say": "What food?",
+   "rate": "-14%"
+  },
+  {
+   "id": "i4",
+   "at": 10.9,
+   "who": "nar",
+   "text": "Eight *countries.| One *kitchen.| Only one *winner."
+  },
+  {
+   "id": "i5",
+   "at": 18.9,
+   "who": "ch",
+   "text": "I am *neutral.| I judge everyone *equally."
+  },
+  {
+   "id": "i6",
+   "at": 23.4,
+   "who": "ch",
+   "text": "*Badly."
+  },
+  {
+   "id": "a1",
+   "at": 27.3,
+   "who": "it",
+   "text": "One leaf. *Perfetto."
+  },
+  {
+   "id": "a2",
+   "at": 29.9,
+   "who": "us",
+   "text": "One *cow. Perfect."
+  },
+  {
+   "id": "a3",
+   "at": 33.3,
+   "who": "ch",
+   "text": "How do I *bite this?"
+  },
+  {
+   "id": "a4",
+   "at": 35.4,
+   "who": "us",
+   "text": "You don’t.| You *climb it."
+  },
+  {
+   "id": "a5",
+   "at": 43.0,
+   "who": "ch",
+   "text": "The *pizza...| is safer."
+  },
+  {
+   "id": "a6",
+   "at": 47.3,
+   "who": "us",
+   "text": "I want a *rematch!| And *fries!"
+  },
+  {
+   "id": "b1",
+   "at": 52.2,
+   "who": "in",
+   "text": "Twenty-seven *spices!"
+  },
+  {
+   "id": "b2",
+   "at": 55.4,
+   "who": "uz",
+   "text": "One *pot."
+  },
+  {
+   "id": "b3",
+   "at": 60.3,
+   "who": "ch",
+   "text": "I saw my *ancestors."
+  },
+  {
+   "id": "b4",
+   "at": 62.2,
+   "who": "in",
+   "text": "That was the *mild one."
+  },
+  {
+   "id": "b5",
+   "at": 66.6,
+   "who": "ch",
+   "text": "This is for how many *people?"
+  },
+  {
+   "id": "b6",
+   "at": 68.8,
+   "who": "uz",
+   "text": "For *you.| It is a *snack."
+  },
+  {
+   "id": "b7",
+   "at": 73.3,
+   "who": "in",
+   "text": "...Okay,| that is *good."
+  },
+  {
+   "id": "c1",
+   "at": 78.4,
+   "who": "ch",
+   "text": "Is it *ready?"
+  },
+  {
+   "id": "c2",
+   "at": 79.9,
+   "who": "jp",
+   "text": "The *knife is almost ready."
+  },
+  {
+   "id": "c3",
+   "at": 82.8,
+   "who": "kr",
+   "text": "Five, six, seven, *eight!"
+  },
+  {
+   "id": "c4",
+   "at": 89.6,
+   "who": "ch",
+   "text": "Where *is it?"
+  },
+  {
+   "id": "c5",
+   "at": 91.3,
+   "who": "jp",
+   "text": "You are *breathing on it."
+  },
+  {
+   "id": "c6",
+   "at": 97.2,
+   "who": "jp",
+   "text": "Ten years of *training...",
+   "rate": "-12%"
+  },
+  {
+   "id": "d1",
+   "at": 102.6,
+   "who": "fr",
+   "text": "Do not eat it.| First, *admire it."
+  },
+  {
+   "id": "d2",
+   "at": 109.6,
+   "who": "fr",
+   "text": "I said *ADMIRE.",
+   "say": "I said, admire!",
+   "pitch": "+34Hz"
+  },
+  {
+   "id": "d3",
+   "at": 113.0,
+   "who": "mx",
+   "text": "Eat, *amigo."
+  },
+  {
+   "id": "d4",
+   "at": 115.8,
+   "who": "ch",
+   "text": "Finally, *food!"
+  },
+  {
+   "id": "d5",
+   "at": 120.6,
+   "who": "fr",
+   "text": "I go on *strike."
+  },
+  {
+   "id": "e1",
+   "at": 128.4,
+   "who": "ch",
+   "text": "Ten *seconds.| Go!"
+  },
+  {
+   "id": "e2",
+   "at": 130.7,
+   "who": "it",
+   "text": "Pasta needs nine *MINUTES!",
+   "say": "Pasta needs nine minutes!"
+  },
+  {
+   "id": "e3",
+   "at": 135.8,
+   "who": "it",
+   "text": "What...| did you *do?",
+   "rate": "-15%",
+   "pitch": "+6Hz"
+  },
+  {
+   "id": "e4",
+   "at": 138.7,
+   "who": "us",
+   "text": "I was *helping!"
+  },
+  {
+   "id": "e5",
+   "at": 140.6,
+   "who": "it",
+   "text": "*MAMMA *MIAAA!",
+   "say": "Mamma miaaaa!",
+   "rate": "-12%",
+   "pitch": "+45Hz"
+  },
+  {
+   "id": "e6",
+   "at": 147.4,
+   "who": "uz",
+   "text": "*Tea?"
+  },
+  {
+   "id": "e7",
+   "at": 151.6,
+   "who": "ch",
+   "text": "Uzbekistan goes to the *final!"
+  },
+  {
+   "id": "f1",
+   "at": 159.0,
+   "who": "kr",
+   "text": "*Spicy."
+  },
+  {
+   "id": "f2",
+   "at": 160.7,
+   "who": "mx",
+   "text": "*Cute."
+  },
+  {
+   "id": "f3",
+   "at": 166.6,
+   "who": "in",
+   "text": "Now we are *talking!"
+  },
+  {
+   "id": "f4",
+   "at": 171.3,
+   "who": "ch",
+   "text": "I am *fine.",
+   "rate": "-10%",
+   "pitch": "+60Hz"
+  },
+  {
+   "id": "f5",
+   "at": 176.6,
+   "who": "pl",
+   "text": "How did *HE get into *space?!",
+   "say": "How did he get into space?"
+  },
+  {
+   "id": "f6",
+   "at": 180.35,
+   "who": "ch",
+   "text": "*Mexico...| wins.| *Milk.| Please."
+  },
+  {
+   "id": "g1",
+   "at": 187.2,
+   "who": "nar",
+   "text": "The *final.| *Plov.| *Tacos.| No *mercy."
+  },
+  {
+   "id": "g2",
+   "at": 201.4,
+   "who": "uz",
+   "text": "*Done!"
+  },
+  {
+   "id": "g3",
+   "at": 201.45,
+   "who": "mx",
+   "text": "*Done!",
+   "sub": false
+  },
+  {
+   "id": "g4",
+   "at": 206.3,
+   "who": "it",
+   "text": "Who is *chewing?"
+  },
+  {
+   "id": "g5",
+   "at": 210.4,
+   "who": "uz",
+   "text": "Where is the *food?!",
+   "say": "Where is the food?"
+  },
+  {
+   "id": "g6",
+   "at": 212.1,
+   "who": "mx",
+   "text": "Where is MY *food?!",
+   "say": "Where is my food?"
+  },
+  {
+   "id": "g7",
+   "at": 215.2,
+   "who": "ch",
+   "text": "...What *food?",
+   "say": "What food?",
+   "rate": "-14%"
+  },
+  {
+   "id": "g8",
+   "at": 221.8,
+   "who": "ch",
+   "text": "...More *plov, please.",
+   "rate": "-10%"
+  },
+  {
+   "id": "g9",
+   "at": 226.4,
+   "who": "uz",
+   "text": "Everybody, *sit!| *Eat!"
+  },
+  {
+   "id": "h1",
+   "at": 231.0,
+   "who": "nar",
+   "text": "Which country should *cook next?| Tell us in the *comments!"
+  },
+  {
+   "id": "h2",
+   "at": 238.1,
+   "who": "it",
+   "text": "*...No.",
+   "say": "No.",
+   "rate": "-25%",
+   "pitch": "-4Hz"
+  }
+ ]
+}
