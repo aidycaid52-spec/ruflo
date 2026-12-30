@@ -1,0 +1,20 @@
+{
+  "name": "infinite-power-ep01",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The Weakest Boy Had Infinite Power - animated YouTube Short (EP01)",
+  "scripts": {
+    "preview": "node tools/serve.mjs",
+    "stills": "node tools/render.mjs --stills",
+    "render": "node tools/render.mjs",
+    "audio": "python3 audio/mix.py",
+    "mux": "node tools/mux.mjs",
+    "build": "node tools/render.mjs && python3 audio/mix.py && node tools/mux.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "6.0.1",
+    "@fontsource/orbitron": "6.0.0",
+    "three": "0.188.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "fps": 30, "duration": 58,
+  "narration": [
+    {"src": [0.04, 4.20], "at": 0.10, "chunks": [["Everyone called him"], ["THE", "*WEAKEST."], ["Until his *POWER"], ["stopped having a *LIMIT."]]},
+    {"src": [4.44, 9.55], "at": 4.85, "chunks": [["At the academy,"], ["every student had a *RANK."], ["His was the *LOWEST"], ["ever recorded."]]},
+    {"src": [9.65, 12.55], "at": 10.90, "chunks": [["The *STRONGEST student"], ["defeated him"], ["with a *SINGLE *STRIKE."]]},
+    {"src": [12.69, 16.33], "at": 21.90, "chunks": [["But every time"], ["he *STOOD *UP"], ["after losing,"], ["his power *DOUBLED."]]},
+    {"src": [16.355, 18.12], "at": 26.30, "chunks": [["So he kept challenging"], ["his opponent."]]},
+    {"src": [18.13, 19.66], "at": 29.60, "chunks": [["*AGAIN."], ["And *AGAIN!"]]},
+    {"src": [19.70, 21.55], "at": 33.25, "chunks": [["Every defeat"], ["made him *STRONGER."]]},
+    {"src": [21.60, 25.96], "at": 42.90, "chunks": [["Then, for the"], ["*FIRST *TIME,"], ["the academy's *STRONGEST fighter"], ["*COULDN'T *HURT him."]]}
+  ],
+  "god": {"at": 53.30, "chunks": [["We finally..."], ["*FOUND *YOU."]], "times": [[0.24, 1.90], [2.0, 3.0]]},
+  "words": [["Everyone",0.081,0.401],["called",0.481,0.721],["him",0.801,0.881],["the",0.921,0.961],["weakest.",1.121,1.761],["Until",1.921,2.161],["his",2.281,2.401],["power",2.601,2.801],["stopped",2.881,3.201],["having",3.281,3.441],["a",3.481,3.521],["limit.",3.601,4.161],["At",4.534,4.561],["the",4.601,4.641],["academy,",4.721,5.401],["every",5.601,5.841],["student",5.921,6.161],["had",6.241,6.321],["a",6.361,6.401],["rank.",6.481,7.041],["His",7.281,7.601],["was",7.681,7.841],["the",7.921,8.001],["lowest",8.201,8.401],["ever",8.481,8.721],["recorded.",8.921,9.441],["The",9.729,9.761],["strongest",9.841,10.241],["student",10.321,10.561],["defeated",10.641,11.041],["him",11.121,11.201],["with",11.241,11.281],["a",11.521,11.628],["single",11.734,11.841],["strike.",11.921,12.441],["But",12.783,12.801],["every",12.881,13.121],["time",13.201,13.281],["he",13.361,13.521],["stood",13.601,13.681],["up",13.761,13.841],["after",13.921,14.161],["losing,",14.521,14.961],["his",15.041,15.121],["power",15.321,15.521],["doubled.",15.601,16.161],["So",16.401,16.481],["he",16.561,16.641],["kept",16.721,16.961],["challenging",17.001,17.361],["his",17.401,17.441],["opponent.",17.521,18.05],["Again.",18.16,18.78],["And",18.881,18.961],["again!",19.121,19.6],["Every",19.841,20.081],["defeat",20.201,20.561],["made",20.601,20.641],["him",20.721,20.881],["stronger.",20.961,21.5],["Then,",21.761,22.268],["for",22.294,22.321],["the",22.441,22.561],["first",22.681,22.801],["time,",22.881,23.3],["the",23.5,23.521],["academy's",23.601,24.081],["strongest",24.161,24.641],["fighter",24.721,25.041],["couldn't",25.121,25.361],["hurt",25.441,25.601],["him.",25.681,25.95]]
+}
