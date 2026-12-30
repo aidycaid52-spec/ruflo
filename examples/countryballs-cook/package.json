@@ -11,6 +11,7 @@
     "stills": "node tools/render.mjs --stills",
     "render": "node tools/render.mjs --jobs 4",
     "mux": "node tools/mux.mjs",
+    "compact": "ffmpeg -y -i out/8_Countries_Cook_master.mp4 -c:v libx264 -preset medium -b:v 2850k -maxrate 5M -bufsize 10M -profile:v high -g 120 -c:a copy -movflags +faststart 8_Countries_Cook.mp4",
     "cover": "node tools/cover.mjs"
   },
   "dependencies": {

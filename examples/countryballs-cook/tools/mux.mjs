@@ -1,6 +1,6 @@
-// Encodes out/frames + assets/audio/final_mix.wav into 8_Countries_Cook.mp4 (H.264 High, 1080p60, AAC).
+// Encodes out/frames + assets/audio/final_mix.wav into out/8_Countries_Cook_master.mp4 (H.264 High, 1080p60, AAC).
 import { spawnSync } from 'node:child_process'; import { existsSync, readdirSync } from 'node:fs'; import { join } from 'node:path'; import { ROOT } from './server.mjs';
-const FPS = +(process.env.FPS || 60), frames = join(ROOT, 'out/frames'), wav = join(ROOT, 'assets/audio/final_mix.wav'), out = join(ROOT, '8_Countries_Cook.mp4');
+const FPS = +(process.env.FPS || 60), frames = join(ROOT, 'out/frames'), wav = join(ROOT, 'assets/audio/final_mix.wav'), out = join(ROOT, 'out/8_Countries_Cook_master.mp4');
 const n = existsSync(frames) ? readdirSync(frames).filter(f => /^f\d{5}\.jpg$/.test(f)).length : 0;
 if (n !== 240 * FPS) { console.error(`expected ${240 * FPS} frames in out/frames, found ${n}: run "npm run render" first`); process.exit(1); }
 if (!existsSync(wav)) { console.error('assets/audio/final_mix.wav is missing: run "npm run audio" first'); process.exit(1); }
